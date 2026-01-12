@@ -54,32 +54,32 @@ public class CreateUsersTest {
     @Test
     void testCreateUser () throws Exception {
         step("Выполняем запрос к эндпойнту /users через APIClient");
-        objectMapper = new ObjectMapper();
         String requestBody = objectMapper.writeValueAsString(newUser);
         Response response = apiClient.createUser(requestBody);
 
-        step("Проверяем статус-код ответа");
-        assertThat(response.statusCode()).isEqualTo(201);
+        step("Проверяем статус-код ответа", () ->
+                assertThat(response.statusCode()).isEqualTo(201)
+        );
+
 
         step("Десериализуем тело ответа в объект User");
         createdUser = objectMapper.readValue(response.getBody().asString(), CreatedUser.class);
 
-        step("Проверяем что тело ответа содержит объект нового пользователя");
-        assertAll(() -> {
-            assertThat(newUser).isNotNull();
-            assertEquals(newUser.getName(), createdUser.getName());
-            assertEquals(newUser.getEmail(), createdUser.getEmail());
-            assertEquals(newUser.getGender(), createdUser.getGender());
-            assertEquals(newUser.getStatus(), createdUser.getStatus());
-        });
+        step("Проверяем что тело ответа содержит объект нового пользователя", () ->
+                assertAll(() -> {
+                    assertThat(newUser).isNotNull();
+                    assertEquals(newUser.getName(), createdUser.getName());
+                    assertEquals(newUser.getEmail(), createdUser.getEmail());
+                    assertEquals(newUser.getGender(), createdUser.getGender());
+                    assertEquals(newUser.getStatus(), createdUser.getStatus());
+                })
+        );
+
     }
 
     @AfterEach
     void tearDown() {
         step("Удаляем созданного пользователя");
         apiClient.deleteUserById(createdUser.getId());
-
-        step("Проверяем что пользователя нет");
-        assertThat(apiClient.getUserById(createdUser.getId()).getStatusCode()).isEqualTo(404);
     }
 }

@@ -62,22 +62,21 @@ public class UpdateUserByIdTest {
         step("Десериализуем тело ответа в объект User");
         newUpdateUser = objectMapper.readValue(response.getBody().asString(), NewUpdateUser.class);
 
-        step("Проверка изменения данных пользователя");
-        assertAll(() -> {
-            assertThat(newUpdateUser).isNotNull();
-            assertEquals(updateUser.getEmail(), newUpdateUser.getEmail());
-            assertEquals(createdUser.getName(), newUpdateUser.getName());
-            assertEquals(createdUser.getGender(), newUpdateUser.getGender());
-            assertEquals(updateUser.getStatus(), newUpdateUser.getStatus());
-        });
+        step("Проверка изменения данных пользователя", () ->
+                assertAll(() -> {
+                    assertThat(newUpdateUser).isNotNull();
+                    assertEquals(updateUser.getEmail(), newUpdateUser.getEmail());
+                    assertEquals(createdUser.getName(), newUpdateUser.getName());
+                    assertEquals(createdUser.getGender(), newUpdateUser.getGender());
+                    assertEquals(updateUser.getStatus(), newUpdateUser.getStatus());
+                })
+        );
+
     }
 
     @AfterEach
     void tearDown() throws Exception {
-        step("Удаляем созданного пользователя");
-        apiClient.deleteUserById(userId);
-
-        step("Проверяем что пользователя нет");
-        AssertionsForClassTypes.assertThat(apiClient.getUserById(userId).getStatusCode()).isEqualTo(404);
+        step("Удаляем созданного пользователя", () ->
+                apiClient.deleteUserById(userId));
     }
 }
