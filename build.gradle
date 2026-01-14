@@ -21,6 +21,10 @@ dependencies {
     testImplementation("io.qameta.allure:allure-junit5:2.32.0")
     implementation("com.github.javafaker:javafaker:1.0.2")
     implementation("org.slf4j:slf4j-api:2.0.17")
+    compileOnly ("org.projectlombok:lombok:1.18.42")
+    annotationProcessor ("org.projectlombok:lombok:1.18.42")
+    testCompileOnly ("org.projectlombok:lombok:1.18.42")
+    testAnnotationProcessor ("org.projectlombok:lombok:1.18.42")
 }
 
 test {

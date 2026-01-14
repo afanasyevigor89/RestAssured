@@ -1,22 +1,37 @@
 package core.dot;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class UpdateUser {
     public String email;
     public String status;
 
-    public String getEmail() {
-        return email;
+    private UpdateUser(UpdateUser.Builder builder) {
+        this.email = builder.email;
+        this.status = builder.status;
     }
 
-    public String getStatus() {
-        return status;
-    }
+    public static class Builder {
+        private String email;
+        private String status;
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+        public Builder() {}
 
-    public void setStatus(String status) {
-        this.status = status;
+        public UpdateUser.Builder email(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public UpdateUser.Builder status(String status) {
+            this.status = status;
+            return this;
+        }
+
+        public UpdateUser build() {
+            return new UpdateUser(this);
+        }
     }
 }

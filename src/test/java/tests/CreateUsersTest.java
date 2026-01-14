@@ -1,6 +1,6 @@
 package tests;
 import com.github.javafaker.Faker;
-import core.clients.APIClient;
+import core.clients.UserAPI;
 import core.dot.CreatedUser;
 import core.dot.NewUser;
 import io.qameta.allure.internal.shadowed.jackson.databind.ObjectMapper;
@@ -16,12 +16,26 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class CreateUsersTest {
-    private APIClient apiClient;
-    private ObjectMapper objectMapper;
+class CreateUsersTest {
+    private final UserAPI userAPI = new UserAPI();
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private NewUser newUser;
     private CreatedUser createdUser;
-    private Faker faker;
+    private final Faker faker = new Faker(new Locale("en"));
+
+
+    @BeforeEach
+    void setUp() {
+
+        String name = generateRandomName();
+
+        newUser = new NewUser.Builder()
+                .email(generateRandomEmail(name))
+                .name(name)
+                .gender("male")
+                .status("active")
+                .build();
+    }
 
     private String generateRandomName() {
         return faker.name().firstName();
@@ -37,33 +51,20 @@ public class CreateUsersTest {
         return cleanName + "_" + timestamp + "@gorest.com";
     }
 
-    @BeforeEach
-    void setUp() {
-        apiClient = new APIClient();
-        objectMapper = new ObjectMapper();
-        faker = new Faker(new Locale("en"));
-
-        newUser = new NewUser();
-        String name = generateRandomName();
-        newUser.setEmail(generateRandomEmail(name));
-        newUser.setName(name);
-        newUser.setGender("male");
-        newUser.setStatus("active");
-    }
-
     @Test
     void testCreateUser () throws Exception {
-        step("Выполняем запрос к эндпойнту /users через APIClient");
-        String requestBody = objectMapper.writeValueAsString(newUser);
-        Response response = apiClient.createUser(requestBody);
+        step("Создаем нового пользователя", () -> {
+            String requestBody = objectMapper.writeValueAsString(newUser);
+            Response response = userAPI.createUser(requestBody);
 
-        step("Проверяем статус-код ответа", () ->
-                assertThat(response.statusCode()).isEqualTo(201)
-        );
+            step("Проверяем статус-код ответа", () ->
+                    assertThat(response.statusCode()).isEqualTo(201)
+            );
 
-
-        step("Десериализуем тело ответа в объект User");
-        createdUser = objectMapper.readValue(response.getBody().asString(), CreatedUser.class);
+            step("Десериализуем тело ответа в объект User", () ->
+                    createdUser = objectMapper.readValue(response.getBody().asString(), CreatedUser.class)
+            );
+        });
 
         step("Проверяем что тело ответа содержит объект нового пользователя", () ->
                 assertAll(() -> {
@@ -74,12 +75,11 @@ public class CreateUsersTest {
                     assertEquals(newUser.getStatus(), createdUser.getStatus());
                 })
         );
-
     }
 
     @AfterEach
     void tearDown() {
         step("Удаляем созданного пользователя");
-        apiClient.deleteUserById(createdUser.getId());
+        userAPI.deleteUserById(createdUser.getId());
     }
 }

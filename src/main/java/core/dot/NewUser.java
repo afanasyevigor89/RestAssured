@@ -1,41 +1,52 @@
 package core.dot;
 
+import lombok.*;
+
+@Getter
+@Setter
 public class NewUser {
+    private String email;
+    private String name;
+    private String gender;
+    private String status;
 
-    public String email;
-    public String name;
-    public String gender;
-    public String status;
-
-    public String getName() {
-        return name;
+    private NewUser(Builder builder) {
+        this.email = builder.email;
+        this.name = builder.name;
+        this.gender = builder.gender;
+        this.status = builder.status;
     }
 
-    public String getEmail() {
-        return email;
-    }
+    public static class Builder {
+        private String email;
+        private String name;
+        private String gender;
+        private String status;
 
-    public String getGender() {
-        return gender;
-    }
+        public Builder() {}
 
-    public String getStatus() {
-        return status;
-    }
+        public Builder email(String email) {
+            this.email = email;
+            return this;
+        }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+        public Builder gender(String gender) {
+            this.gender = gender;
+            return this;
+        }
 
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
+        public Builder status(String status) {
+            this.status = status;
+            return this;
+        }
 
-    public void setStatus(String status) {
-        this.status = status;
+        public NewUser build() {
+            return new NewUser(this);
+        }
     }
 }

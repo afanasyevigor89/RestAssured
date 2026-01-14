@@ -1,9 +1,8 @@
 package core.clients;
 import core.settings.ApiEndpoints;
-import core.settings.StatusCode;
 import io.restassured.RestAssured;
-import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,7 +15,9 @@ public class APIClient {
     private static final Logger logger = LoggerFactory.getLogger(APIClient.class);
     private final String baseUrl;
     private final String token;
+    @Getter
     private final String usersPath;
+
     public APIClient() {
         Properties properties = loadProperties();
         this.baseUrl = properties.getProperty("baseUrl");
@@ -53,7 +54,7 @@ public class APIClient {
         return properties;
     }
 
-    private RequestSpecification getRequestSpec() {
+    public RequestSpecification getRequestSpec() {
         RequestSpecification spec = RestAssured.given()
                 .baseUri(baseUrl)
                 .header("Content-Type", "application/json")
@@ -65,50 +66,4 @@ public class APIClient {
 
         return spec;
     }
-
-    public Response createUser(String newUser) {
-
-        return getRequestSpec()
-                .body(newUser)
-                .log().all()
-                .when()
-                .post(usersPath)
-                .then()
-                .statusCode(StatusCode.CREATED.getCode())
-                .extract()
-                .response();
-    }
-
-    public Response deleteUserById(int id) {
-        return getRequestSpec()
-                .pathParam("id", id)
-                .delete(usersPath + "/{id}")
-                .then()
-                .log().all()
-                .statusCode(StatusCode.NO_CONTENT.getCode())
-                .extract()
-                .response();
-    }
-
-    public Response getUserById(int id) {
-        return getRequestSpec()
-                .pathParam("id", id)
-                .get(usersPath + "/{id}")
-                .then()
-                .statusCode(StatusCode.NOT_FOUND.getCode())
-                .extract()
-                .response();
-    }
-
-    public Response updateUserById(int id, String updateUser) {
-        return getRequestSpec()
-                .pathParam("id", id)
-                .body(updateUser)
-                .log().all()
-                .patch(usersPath + "/{id}")
-                .then()
-                .statusCode(StatusCode.OK.getCode())
-                .extract().response();
-    }
-
 }
